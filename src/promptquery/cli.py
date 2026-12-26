@@ -222,6 +222,13 @@ def run_question(
          "and retry. 0 disables repair.",
 )
 @click.option(
+    "--temperature",
+    default=0.0,
+    show_default=True,
+    type=click.FloatRange(0.0, 2.0),
+    help="Sampling temperature passed to the LLM (0 = deterministic, max 2.0).",
+)
+@click.option(
     "--no-selector",
     is_flag=True,
     help="Disable the LLM table-selector and use TF-IDF + FK expansion only (v0.1 behavior).",
@@ -236,7 +243,7 @@ def run_question(
 def main(dsn: str, model: str | None, selector_model: str | None,
          query: str | None, out_format: str | None,
          top_k: int, select_n: int, max_tables: int, max_repair: int,
-         no_selector: bool, yes: bool) -> None:
+         temperature: float, no_selector: bool, yes: bool) -> None:
     """PromptQuery — natural-language SQL for Postgres.
 
     DSN is a libpq connection string, e.g. postgresql://user:pass@host/db.
@@ -261,7 +268,7 @@ def main(dsn: str, model: str | None, selector_model: str | None,
     )
 
     try:
-        llm = make_client(model)
+        llm = make_client(model, temperature=temperature)
     except LLMError as e:
         progress.print(f"[red]Error:[/red] {e}")
         sys.exit(1)
@@ -270,7 +277,7 @@ def main(dsn: str, model: str | None, selector_model: str | None,
         selector_llm = None
     else:
         try:
-            selector_llm = make_client(selector_model) if selector_model else llm
+            selector_llm = make_client(selector_model, temperature=temperature) if selector_model else llm
         except LLMError as e:
             progress.print(f"[red]Selector LLM error:[/red] {e}")
             sys.exit(1)
