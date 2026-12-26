@@ -179,13 +179,13 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the deep dive (file inventory, design
 
 | Flag | Default | Description |
 |---|---|---|
-| `--model` | auto-detect | LLM for SQL generation (e.g. `gpt-4o`, `claude-sonnet-4-6`, `anthropic/claude-opus-4-7`) |
+| `--model` | auto-detect | LLM for SQL generation (e.g. `gpt-4o`, `claude-sonnet-4-6`, `anthropic/claude-opus-4-7`, `ollama/llama3`) |
 | `--selector-model` | same as `--model` | LLM for the table-selector step. **A cheaper model is recommended** (e.g. `gpt-4o-mini`) |
 | `--top-k` | 50 | TF-IDF candidates passed to the LLM selector |
 | `--select` | 15 | Tables the LLM selector picks from those candidates |
 | `--max-tables` | 25 | Cap after FK expansion — what the SQL generator actually sees |
 | `--max-repair` | 1 | Repair rounds when the database rejects a query (0 disables) |
-| `--temperature` | 0.0 | Sampling temperature for the LLM, 0 to 2 (Anthropic models accept up to 1). OpenAI reasoning models ignore it |
+| `--temperature` | 0.0 | Sampling temperature for the LLM, 0 to 2 (Anthropic models accept up to 1). OpenAI reasoning models ignore it. Also sent to Ollama |
 | `--no-selector` | — | Skip the LLM selector (v0.1 behaviour: TF-IDF + FK only) |
 | `-y, --yes` | — | Skip the confirmation prompt before running |
 
@@ -195,8 +195,11 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the deep dive (file inventory, design
 |---|---|
 | `OPENAI_API_KEY` | Use OpenAI as the LLM provider |
 | `ANTHROPIC_API_KEY` | Use Anthropic as the LLM provider |
+| `OLLAMA_BASE_URL` | Override the Ollama server URL (default `http://localhost:11434`) |
 
-If both are set, Anthropic is preferred. Override either with `--model anthropic/<name>` or `--model openai/<name>`.
+If both API keys are set, Anthropic is preferred. Override with `--model anthropic/<name>`,
+`--model openai/<name>`, or `--model ollama/<name>`. Ollama uses the local OpenAI-compatible
+endpoint and does not require an API key.
 
 ---
 
@@ -276,7 +279,7 @@ See [`eval/END_TO_END.md`](eval/END_TO_END.md) for the harness internals.
   answer-shape generation rules. EX 58% → 72% on the 100-question benchmark.
 - **v0.4** — value/literal linking (match question terms to actual cell values), opt-in
   multi-candidate generation (`--thorough`), window-function/composition work.
-- **Later** — MySQL + SQLite adapters, MCP server mode, local LLMs (Ollama), schema anonymisation,
+- **Later** — MySQL + SQLite adapters, MCP server mode, schema anonymisation,
   query-history-as-few-shot.
 
 ---
@@ -296,7 +299,7 @@ python3.12 -m venv .venv
 .venv/bin/python -m eval.retrieval
 ```
 
-72 tests, all pure-Python — no live database or API key required for the core suite.
+79 tests, all pure-Python — no live database or API key required for the core suite.
 
 ---
 

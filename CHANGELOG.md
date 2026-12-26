@@ -6,6 +6,11 @@
   selector, range 0 to 2, default 0 so output stays deterministic unless you ask otherwise.
   OpenAI reasoning models (GPT-5.x, o1, o3, o4) reject the parameter, so it is not sent to them.
   Thanks to @Priyansh2116 (#6).
+- **Ollama provider.** `--model ollama/<name>` sends the prompts to a local Ollama server through
+  its OpenAI-compatible endpoint, so no API key is needed and, with the server on the same machine, the schema stays local.
+  `OLLAMA_BASE_URL` overrides the default `http://localhost:11434`. Standard library only, no new
+  dependency. The published benchmark numbers were measured with gpt-4o and do not apply to local
+  models. Thanks to @wondr-wclabs (#7).
 
 ## 0.3.0 — 2026-06-10
 

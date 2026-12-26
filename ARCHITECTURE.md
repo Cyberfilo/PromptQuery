@@ -90,7 +90,7 @@ question
 | `db.py`           | psycopg3 connection wrapper. Sets the read-only session.                  |
 | `schema.py`       | Dataclasses + the `pg_catalog` queries that introspect them.              |
 | `retrieval.py`    | Tokenizer, TF-IDF ranker, FK-graph expander.                              |
-| `llm.py`          | Provider clients (Anthropic, OpenAI), SQL extractor, provider factory.    |
+| `llm.py`          | Provider clients (Anthropic, OpenAI, Ollama), SQL extractor, provider factory. |
 | `prompts.py`      | System prompt template and schema-to-prompt formatter.                    |
 | `repair.py`       | Execution-guided repair: bounded retry loop fed by the database's errors. |
 | `safety.py`       | The sqlglot-based query guard.                                            |
