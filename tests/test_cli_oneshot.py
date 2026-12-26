@@ -214,6 +214,20 @@ def test_cli_help_lists_query_flag():
     assert "json" in result.output and "csv" in result.output
 
 
+def test_cli_help_lists_temperature_flag():
+    from click.testing import CliRunner
+    result = CliRunner().invoke(main, ["--help"])
+    assert result.exit_code == 0
+    assert "--temperature" in result.output
+
+
+def test_cli_rejects_out_of_range_temperature():
+    from click.testing import CliRunner
+    result = CliRunner().invoke(main, ["--temperature", "5", "postgresql://localhost/x"])
+    assert result.exit_code == 2
+    assert "--temperature" in result.output
+
+
 def test_cli_rejects_invalid_out_format():
     from click.testing import CliRunner
     runner = CliRunner()

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **`--temperature` flag.** Sampling temperature for both the SQL generator and the table
+  selector, range 0 to 2, default 0 so output stays deterministic unless you ask otherwise.
+  OpenAI reasoning models (GPT-5.x, o1, o3, o4) reject the parameter, so it is not sent to them.
+  Thanks to @Priyansh2116 (#6).
+
 ## 0.3.0 — 2026-06-10
 
 Generation-quality release. The retrieval side has been measuring at 98–100% recall on a 211-table

@@ -185,6 +185,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the deep dive (file inventory, design
 | `--select` | 15 | Tables the LLM selector picks from those candidates |
 | `--max-tables` | 25 | Cap after FK expansion — what the SQL generator actually sees |
 | `--max-repair` | 1 | Repair rounds when the database rejects a query (0 disables) |
+| `--temperature` | 0.0 | Sampling temperature for the LLM, 0 to 2 (Anthropic models accept up to 1). OpenAI reasoning models ignore it |
 | `--no-selector` | — | Skip the LLM selector (v0.1 behaviour: TF-IDF + FK only) |
 | `-y, --yes` | — | Skip the confirmation prompt before running |
 
@@ -295,7 +296,7 @@ python3.12 -m venv .venv
 .venv/bin/python -m eval.retrieval
 ```
 
-66 tests, all pure-Python — no live database or API key required for the core suite.
+72 tests, all pure-Python — no live database or API key required for the core suite.
 
 ---
 
