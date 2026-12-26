@@ -36,6 +36,8 @@ class AnthropicClient(LLMClient):
         response = self._client.messages.create(
             model=self.model,
             max_tokens=2000,
+            # Determinism is a feature: the default of 0 means the same question
+            # yields the same SQL. --temperature overrides it.
             temperature=self.temperature,
             system=system,
             messages=[{"role": "user", "content": user}],
@@ -82,6 +84,9 @@ class OpenAIClient(LLMClient):
             kwargs["max_completion_tokens"] = 4000
         else:
             kwargs["max_tokens"] = 2000
+            # Determinism is a feature: same question -> same SQL. The default
+            # temperature of 0 plus a fixed seed gives best-effort reproducibility
+            # on chat models.
             kwargs["temperature"] = self.temperature
             kwargs["seed"] = 0
         response = self._client.chat.completions.create(**kwargs)
