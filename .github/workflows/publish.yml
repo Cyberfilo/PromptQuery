@@ -10,6 +10,9 @@ on:
 #   Project: promptquery · Owner: Cyberfilo · Repo: promptquery
 #   Workflow: publish.yml · Environment: pypi
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Build distribution
