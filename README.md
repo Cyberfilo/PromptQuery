@@ -185,7 +185,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the deep dive (file inventory, design
 | `--select` | 15 | Tables the LLM selector picks from those candidates |
 | `--max-tables` | 25 | Cap after FK expansion — what the SQL generator actually sees |
 | `--max-repair` | 1 | Repair rounds when the database rejects a query (0 disables) |
-| `--temperature` | 0.0 | Sampling temperature for the LLM, 0 to 2 (Anthropic models accept up to 1). OpenAI reasoning models ignore it |
+| `--temperature` | 0.0 | Sampling temperature for the LLM, 0 to 2 (Anthropic models accept up to 1). OpenAI reasoning models ignore it. Also sent to Ollama |
 | `--no-selector` | — | Skip the LLM selector (v0.1 behaviour: TF-IDF + FK only) |
 | `-y, --yes` | — | Skip the confirmation prompt before running |
 
@@ -279,7 +279,7 @@ See [`eval/END_TO_END.md`](eval/END_TO_END.md) for the harness internals.
   answer-shape generation rules. EX 58% → 72% on the 100-question benchmark.
 - **v0.4** — value/literal linking (match question terms to actual cell values), opt-in
   multi-candidate generation (`--thorough`), window-function/composition work.
-- **Later** — MySQL + SQLite adapters, MCP server mode, local LLMs (Ollama), schema anonymisation,
+- **Later** — MySQL + SQLite adapters, MCP server mode, schema anonymisation,
   query-history-as-few-shot.
 
 ---
@@ -299,7 +299,7 @@ python3.12 -m venv .venv
 .venv/bin/python -m eval.retrieval
 ```
 
-72 tests, all pure-Python — no live database or API key required for the core suite.
+79 tests, all pure-Python — no live database or API key required for the core suite.
 
 ---
 

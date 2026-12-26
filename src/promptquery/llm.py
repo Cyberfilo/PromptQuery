@@ -99,8 +99,10 @@ class OpenAIClient(LLMClient):
 class OllamaClient(LLMClient):
     name = "ollama"
 
-    def __init__(self, model: str = "llama3", base_url: str | None = None):
+    def __init__(self, model: str = "llama3", base_url: str | None = None,
+                 temperature: float = 0):
         self.model = model
+        self.temperature = temperature
         endpoint = base_url or os.environ.get("OLLAMA_BASE_URL") or "http://localhost:11434"
         self.base_url = endpoint.rstrip("/")
 
@@ -111,7 +113,7 @@ class OllamaClient(LLMClient):
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},
             ],
-            "temperature": 0,
+            "temperature": self.temperature,
         }).encode("utf-8")
         req = request.Request(
             f"{self.base_url}/v1/chat/completions",
@@ -124,6 +126,10 @@ class OllamaClient(LLMClient):
                 body = response.read()
         except urlerror.URLError as e:
             raise LLMError(f"ollama request failed: {e}") from e
+        except OSError as e:
+            # A slow local model can time out while the response is being read,
+            # which surfaces as a bare TimeoutError rather than a URLError.
+            raise LLMError(f"ollama request failed: {e or type(e).__name__}") from e
 
         try:
             data = json.loads(body.decode("utf-8"))
@@ -153,7 +159,7 @@ def make_client(model_spec: str | None = None, temperature: float = 0) -> LLMCli
             if provider.startswith(("gpt", "o1", "o3", "o4")):
                 return OpenAIClient(model=provider, temperature=temperature)
             if provider == "ollama":
-                return OllamaClient()
+                return OllamaClient(temperature=temperature)
             raise LLMError(
                 f"Cannot infer provider from model {provider!r}. "
                 "Use 'anthropic/<model>', 'openai/<model>', or 'ollama/<model>'."
@@ -163,7 +169,7 @@ def make_client(model_spec: str | None = None, temperature: float = 0) -> LLMCli
         if provider == "openai":
             return OpenAIClient(model=model, temperature=temperature)
         if provider == "ollama":
-            return OllamaClient(model=model)
+            return OllamaClient(model=model, temperature=temperature)
         raise LLMError(f"Unknown provider: {provider!r}")
 
     if os.environ.get("ANTHROPIC_API_KEY"):

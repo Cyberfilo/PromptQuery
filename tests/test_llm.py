@@ -88,6 +88,29 @@ def test_ollama_client_rejects_malformed_response(monkeypatch):
         OllamaClient().generate("system", "user")
 
 
+def test_ollama_client_wraps_read_timeouts(monkeypatch):
+    def fake_urlopen(req, timeout):
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr("promptquery.llm.request.urlopen", fake_urlopen)
+
+    with pytest.raises(LLMError, match="ollama request failed"):
+        OllamaClient().generate("system", "user")
+
+
+def test_ollama_client_sends_the_configured_temperature(monkeypatch):
+    seen = {}
+
+    def fake_urlopen(req, timeout):
+        seen["payload"] = json.loads(req.data.decode("utf-8"))
+        return _Response({"choices": [{"message": {"content": "SELECT 1"}}]})
+
+    monkeypatch.setattr("promptquery.llm.request.urlopen", fake_urlopen)
+
+    make_client("ollama/llama3", temperature=0.4).generate("system", "user")
+    assert seen["payload"]["temperature"] == 0.4
+
+
 def test_make_client_routes_ollama_models():
     client = make_client("ollama/llama3")
 

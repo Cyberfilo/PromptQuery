@@ -174,7 +174,8 @@ def run_question(
 @click.option(
     "--model",
     default=None,
-    help="LLM model (e.g. claude-sonnet-4-6, gpt-4o, anthropic/claude-opus-4-7).",
+    help="LLM model (e.g. claude-sonnet-4-6, gpt-4o, anthropic/claude-opus-4-7, "
+         "ollama/llama3 for a local model).",
 )
 @click.option(
     "--selector-model",
